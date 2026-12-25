@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas Surprise 🎄</title>
+    <!-- Tailwind CSS for styling and responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Inter, Great Vibes, and Hind Siliguri for Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+                        serif: ['Playfair Display', 'Hind Siliguri', 'serif'],
+                        script: ['Great Vibes', 'cursive'],
+                        bengali: ['Hind Siliguri', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#090D1F',
+                        festiveRed: '#8B0000',
+                        crimson: '#B22222',
+                        gold: '#D4AF37',
+                        goldLight: '#F9E596',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom base background & scrollbar handling */
+        body {
+            background: radial-gradient(circle at 50% 0%, #1a2342 0%, #090D1F 55%, #04060e 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background Canvas for Snow & Stars */
+        #bg-canvas, #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #bg-canvas { z-index: 1; }
+        #confetti-canvas { z-index: 50; }
+
+        /* Interactive Fairy Lights */
+        .lights-wire {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 36px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            z-index: 30;
+            pointer-events: none;
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50% / 0 0 12px 12px;
+        }
+
+        .light-bulb {
+            width: 10px;
+            height: 14px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            margin-top: -1px;
+            position: relative;
+            transition: opacity 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .light-bulb::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 6px;
+            height: 5px;
+            background: #222;
+            border-radius: 2px;
+        }
+
+        .lights-on .light-bulb:nth-child(4n+1) {
+            background: #ff4d4d;
+            box-shadow: 0 2px 12px 3px rgba(255, 77, 77, 0.75);
+            animation: twinkle 1.8s infinite alternate;
+        }
+        .lights-on .light-bulb:nth-child(4n+2) {
+            background: #ffd700;
+            box-shadow: 0 2px 12px 3px rgba(255, 215, 0, 0.75);
+            animation: twinkle 2.2s infinite alternate-reverse;
+        }
+        .lights-on .light-bulb:nth-child(4n+3) {
+            background: #4dff88;
+            box-shadow: 0 2px 12px 3px rgba(77, 255, 136, 0.7);
+            animation: twinkle 1.5s infinite alternate;
+        }
+        .lights-on .light-bulb:nth-child(4n+4) {
+            background: #66b3ff;
+            box-shadow: 0 2px 12px 3px rgba(102, 179, 255, 0.75);
+            animation: twinkle 2.5s infinite alternate-reverse;
+        }
+
+        .lights-off .light-bulb {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+            animation: none;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* 3D Gift Envelope / Card Container */
+        .envelope-scene {
+            perspective: 1200px;
+        }
+
+        .envelope-wrapper {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-8px) rotateX(4deg) scale(1.02);
+        }
+
+        /* Ribbon Glow Animation */
+        .ribbon-glow {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), inset 0 0 10px rgba(255, 245, 180, 0.6);
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4), inset 0 0 8px rgba(255, 245, 180, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(249, 229, 150, 0.85), inset 0 0 14px rgba(255, 255, 255, 0.8); }
+        }
+
+        /* Wax Seal Pulse */
+        .seal-btn {
+            animation: floatSeal 2.8s infinite ease-in-out;
+        }
+
+        @keyframes floatSeal {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.07); }
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: rgba(18, 25, 48, 0.62);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 0 25px rgba(212, 175, 55, 0.08);
+        }
+
+        /* Smooth Card Reveal Animation */
+        .card-hidden {
+            opacity: 0;
+            transform: scale(0.88) translateY(30px) rotateX(10deg);
+            pointer-events: none;
+            display: none;
+        }
+
+        .card-visible {
+            display: block;
+            animation: revealCard 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes revealCard {
+            0% {
+                opacity: 0;
+                transform: scale(0.85) translateY(40px) rotateX(12deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotateX(0deg);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between px-4 py-6 sm:px-6 relative selection:bg-gold selection:text-midnight">
+
+    <!-- Background Canvas (Stars & Falling Snow) -->
+    <canvas id="bg-canvas"></canvas>
+    <!-- Foreground Canvas (Confetti / Sparkles Burst) -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Interactive Fairy Lights Strip -->
+    <div id="fairy-lights" class="lights-wire lights-on" aria-hidden="true"></div>
+
+    <!-- Top Control Bar -->
+    <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 pt-7 pb-4 z-20 relative">
+        <div class="flex items-center gap-2">
+            <span class="text-xl sm:text-2xl">🎄</span>
+            <span class="font-script text-2xl sm:text-3xl text-goldLight tracking-wide">Season's Greetings</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Toggle Fairy Lights -->
+            <button id="toggle-lights-btn" type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-gold/30 text-goldLight backdrop-blur-md transition active:scale-95">
+                <span id="lights-icon">💡</span>
+                <span id="lights-label">Lights: On</span>
+            </button>
+
+            <!-- Replay Sparkles / Snow Burst -->
+            <button id="replay-sparkles-btn" type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-crimson/70 hover:bg-crimson border border-gold/40 text-white backdrop-blur-md transition active:scale-95">
+                <span>✨</span>
+                <span class="hidden sm:inline">Replay Sparkles</span>
+                <span class="sm:hidden">Sparkles</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="w-full max-w-xl flex-1 flex flex-col items-center justify-center z-20 relative my-4">
+
+        <!-- STAGE 1: Closed 3D Gift Envelope / Card -->
+        <section id="closed-envelope-section" class="envelope-scene w-full flex flex-col items-center justify-center py-6">
+            <div id="gift-envelope" role="button" tabindex="0" aria-label="Tap to open your Christmas surprise"
+                class="envelope-wrapper relative w-full max-w-[340px] sm:max-w-[390px] aspect-[4/3] rounded-2xl bg-gradient-to-br from-[#9e0b0f] via-[#750609] to-[#4a0204] border-2 border-gold/60 shadow-[0_25px_60px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center overflow-hidden p-6 text-center">
+                
+                <!-- Subtle decorative corner frames -->
+                <div class="absolute inset-3 border border-gold/25 rounded-xl pointer-events-none"></div>
+
+                <!-- Vertical Gold Ribbon -->
+                <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-10 bg-gradient-to-r from-[#b88a1e] via-[#f9e596] to-[#b88a1e] ribbon-glow pointer-events-none"></div>
+                <!-- Horizontal Gold Ribbon -->
+                <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-10 bg-gradient-to-b from-[#b88a1e] via-[#f9e596] to-[#b88a1e] ribbon-glow pointer-events-none"></div>
+
+                <!-- Center Wax Seal / Bow Emblem -->
+                <div class="seal-btn absolute top-1/2 left-1/2 w-20 h-20 rounded-full bg-gradient-to-br from-crimson to-[#4d0000] border-2 border-goldLight shadow-[0_8px_25px_rgba(0,0,0,0.6)] flex items-center justify-center z-10">
+                    <span class="text-3xl filter drop-shadow">🎁</span>
+                </div>
+
+                <!-- Top & Bottom Label inside envelope -->
+                <div class="absolute top-5 left-0 right-0 z-10 px-4">
+                    <p class="font-script text-2xl sm:text-3xl text-goldLight drop-shadow-md">For Someone Special</p>
+                </div>
+
+                <div class="absolute bottom-5 left-0 right-0 z-10 px-4">
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-midnight/80 border border-gold/50 text-xs sm:text-sm font-medium text-goldLight shadow-lg backdrop-blur-sm">
+                        Tap to Open Your Christmas Surprise 🎄
+                    </span>
+                </div>
+            </div>
+
+            <p class="mt-6 text-xs sm:text-sm text-white/60 animate-pulse">
+                ✨ Click or tap the gift card to unwrap ✨
+            </p>
+        </section>
+
+        <!-- STAGE 2: Opened Glassmorphism Wish Card -->
+        <section id="opened-card-section" class="card-hidden w-full">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <!-- Soft radial gold glow inside card -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 rounded-full bg-gold/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-48 h-48 rounded-full bg-crimson/25 blur-3xl pointer-events-none"></div>
+
+                <!-- Language Toggle Switch & Close Envelope Button -->
+                <div class="flex items-center justify-between gap-2 mb-6 relative z-10">
+                    <div class="inline-flex rounded-full bg-midnight/70 p-1 border border-gold/30">
+                        <button id="lang-en-btn" type="button"
+                            class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition bg-gold text-midnight shadow">
+                            English
+                        </button>
+                        <button id="lang-bn-btn" type="button"
+                            class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition text-goldLight hover:text-white font-bengali">
+                            বাংলা
+                        </button>
+                    </div>
+
+                    <button id="close-card-btn" type="button" title="Wrap card back up"
+                        class="text-xs px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white/80 transition">
+                        🎁 Re-wrap
+                    </button>
+                </div>
+
+                <!-- Greeting Content Area -->
+                <div class="text-center space-y-4 relative z-10 py-2">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-festiveRed to-crimson border border-gold/60 shadow-lg mb-1">
+                        <span class="text-2xl">🎄</span>
+                    </div>
+
+                    <h1 id="card-headline" class="font-script text-4xl sm:text-5xl text-goldLight leading-tight drop-shadow">
+                        Merry Christmas!
+                    </h1>
+
+                    <p id="card-recipient" class="text-lg sm:text-xl font-serif text-white/95">
+                        Dear <span class="text-goldLight font-semibold border-b border-gold/40 pb-0.5" id="display-friend-name">My Dear Friend</span>,
+                    </p>
+
+                    <div id="card-message-box" class="bg-midnight/45 border border-gold/20 rounded-2xl p-4 sm:p-5 text-sm sm:text-base text-white/85 leading-relaxed shadow-inner">
+                        May this Christmas wrap your days in quiet warmth, genuine laughter, and memories worth keeping. Here's to brighter nights, exciting adventures, and a year ahead filled with kindness and good luck! ✨
+                    </div>
+
+                    <p id="card-sender" class="text-base sm:text-lg font-serif text-white/90 pt-2">
+                        With warmth & cheers,<br>
+                        <span id="display-your-name" class="font-script text-3xl text-goldLight tracking-wide">Your Friend</span>
+                    </p>
+                </div>
+
+                <!-- Divider -->
+                <div class="my-6 flex items-center gap-3 opacity-60">
+                    <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent"></div>
+                    <span class="text-xs text-goldLight">❄️</span>
+                    <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent"></div>
+                </div>
+
+                <!-- Personalization Panel -->
+                <div class="space-y-3 relative z-10">
+                    <h2 id="customize-title" class="text-xs uppercase tracking-widest text-goldLight/90 font-semibold text-center">
+                        Personalize & Share This Card
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="friend-name-input" id="label-friend" class="block text-xs text-white/70 mb-1 ml-1">Friend's Name</label>
+                            <input id="friend-name-input" type="text" placeholder="e.g. Alex / তানজিম"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-midnight/75 border border-gold/30 text-sm text-white placeholder-white/35 focus:outline-none focus:border-goldLight focus:ring-1 focus:ring-goldLight transition">
+                        </div>
+                        <div>
+                            <label for="your-name-input" id="label-your" class="block text-xs text-white/70 mb-1 ml-1">Your Name</label>
+                            <input id="your-name-input" type="text" placeholder="e.g. Sam / রাফি"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-midnight/75 border border-gold/30 text-sm text-white placeholder-white/35 focus:outline-none focus:border-goldLight focus:ring-1 focus:ring-goldLight transition">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <button id="update-card-btn" type="button"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#b88a1e] via-[#d4af37] to-[#b88a1e] hover:brightness-110 text-midnight font-semibold text-sm shadow-lg transition active:scale-[0.98]">
+                            ✨ Update Card
+                        </button>
+                        <button id="copy-msg-btn" type="button"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-crimson/80 hover:bg-crimson border border-gold/40 text-white font-medium text-sm shadow-lg transition active:scale-[0.98]">
+                            📋 Copy Shareable Message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-2xl text-center py-3 z-20 relative">
+        <p class="text-xs text-white/45">
+            Made with festive spirit • Screenshot or copy the message to send to friends 🎄
+        </p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-12 opacity-0 pointer-events-none z-50 px-5 py-2.5 rounded-full bg-goldLight text-midnight font-semibold text-sm shadow-2xl border border-white/50 flex items-center gap-2">
+        <span>✅</span>
+        <span id="toast-text">Message copied!</span>
+    </div>
+
+    <script>
+        /**********************************************************
+         * 1. STATE & TRANSLATIONS (English & Bengali)
+         **********************************************************/
+        const content = {
+            en: {
+                headline: "Merry Christmas!",
+                recipientPrefix: "Dear",
+                defaultFriend: "My Dear Friend",
+                defaultSender: "Your Friend",
+                message: "May this Christmas wrap your days in quiet warmth, genuine laughter, and memories worth keeping. Here's to brighter nights, exciting adventures, and a year ahead filled with kindness and good luck! ✨",
+                senderPrefix: "With warmth & cheers,",
+                customizeTitle: "Personalize & Share This Card",
+                labelFriend: "Friend's Name",
+                labelYour: "Your Name",
+                updateBtn: "✨ Update Card",
+                copyBtn: "📋 Copy Shareable Message",
+                copiedToast: "Festive message copied to clipboard!",
+                updatedToast: "Card updated! Ready to screenshot or share ✨"
+            },
+            bn: {
+                headline: "শুভ বড়দিন!",
+                recipientPrefix: "প্রিয়",
+                defaultFriend: "প্রিয় বন্ধু",
+                defaultSender: "তোমার বন্ধু",
+                message: "এই বড়দিন তোমার প্রতিটি দিনকে ভরিয়ে দিক অফুরন্ত আনন্দ, শান্তি আর সুন্দর স্মৃতিতে। সামনের দিনগুলো হোক আরও উজ্জ্বল, হাসিখুশি এবং নতুন নতুন সাফল্যে ভরা। ভালো থেকো, আনন্দে থেকো! ✨",
+                senderPrefix: "অনেক শুভেচ্ছা ও ভালোবাসাসহ,",
+                customizeTitle: "কার্ডটি নিজের মতো সাজান ও শেয়ার করুন",
+                labelFriend: "বন্ধুর নাম",
+                labelYour: "তোমার নাম",
+                updateBtn: "✨ কার্ড আপডেট করুন",
+                copyBtn: "📋 মেসেজ কপি করুন",
+                copiedToast: "শুভেচ্ছা মেসেজটি কপি করা হয়েছে!",
+                updatedToast: "কার্ড আপডেট হয়েছে! স্ক্রিনশট নিয়ে পাঠাতে পারেন ✨"
+            }
+        };
+
+        let currentLang = 'en';
+        let friendName = '';
+        let yourName = '';
+        let lightsOn = true;
+
+        /**********************************************************
+         * 2. DOM ELEMENTS
+         **********************************************************/
+        const fairyLightsEl = document.getElementById('fairy-lights');
+        const toggleLightsBtn = document.getElementById('toggle-lights-btn');
+        const lightsLabel = document.getElementById('lights-label');
+        const lightsIcon = document.getElementById('lights-icon');
+        const replaySparklesBtn = document.getElementById('replay-sparkles-btn');
+
+        const closedSection = document.getElementById('closed-envelope-section');
+        const giftEnvelope = document.getElementById('gift-envelope');
+        const openedSection = document.getElementById('opened-card-section');
+        const closeCardBtn = document.getElementById('close-card-btn');
+
+        const langEnBtn = document.getElementById('lang-en-btn');
+        const langBnBtn = document.getElementById('lang-bn-btn');
+
+        const cardHeadline = document.getElementById('card-headline');
+        const cardRecipient = document.getElementById('card-recipient');
+        const cardMessageBox = document.getElementById('card-message-box');
+        const cardSender = document.getElementById('card-sender');
+
+        const customizeTitle = document.getElementById('customize-title');
+        const labelFriend = document.getElementById('label-friend');
+        const labelYour = document.getElementById('label-your');
+        const friendInput = document.getElementById('friend-name-input');
+        const yourInput = document.getElementById('your-name-input');
+        const updateCardBtn = document.getElementById('update-card-btn');
+        const copyMsgBtn = document.getElementById('copy-msg-btn');
+
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        let toastTimer = null;
+
+        /**********************************************************
+         * 3. BUILD FAIRY LIGHTS STRIP
+         **********************************************************/
+        function buildFairyLights() {
+            fairyLightsEl.innerHTML = '';
+            const count = Math.max(12, Math.floor(window.innerWidth / 55));
+            for (let i = 0; i < count; i++) {
+                const bulb = document.createElement('div');
+                bulb.className = 'light-bulb';
+                fairyLightsEl.appendChild(bulb);
+            }
+        }
+        buildFairyLights();
+        window.addEventListener('resize', buildFairyLights);
+
+        toggleLightsBtn.addEventListener('click', () => {
+            lightsOn = !lightsOn;
+            if (lightsOn) {
+                fairyLightsEl.classList.remove('lights-off');
+                fairyLightsEl.classList.add('lights-on');
+                lightsLabel.textContent = 'Lights: On';
+                lightsIcon.textContent = '💡';
+            } else {
+                fairyLightsEl.classList.remove('lights-on');
+                fairyLightsEl.classList.add('lights-off');
+                lightsLabel.textContent = 'Lights: Off';
+                lightsIcon.textContent = '🌙';
+            }
+        });
+
+        /**********************************************************
+         * 4. STARRY SKY & FALLING SNOW CANVAS
+         **********************************************************/
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let stars = [];
+        let snowflakes = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            initStarsAndSnow();
+        }
+
+        function initStarsAndSnow() {
+            stars = [];
+            const starCount = Math.min(120, Math.floor((bgCanvas.width * bgCanvas.height) / 9000));
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * (bgCanvas.height * 0.75),
+                    radius: Math.random() * 1.4 + 0.4,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    speed: Math.random() * 0.015 + 0.005,
+                    dir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+
+            snowflakes = [];
+            const snowCount = Math.min(90, Math.floor(bgCanvas.width / 12));
+            for (let i = 0; i < snowCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    radius: Math.random() * 2.8 + 1,
+                    speedY: Math.random() * 0.9 + 0.45,
+                    drift: Math.random() * 0.6 - 0.3,
+                    opacity: Math.random() * 0.65 + 0.25
+                });
+            }
+        }
+
+        function animateBg() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // Draw twinkling stars
+            stars.forEach(s => {
+                s.alpha += s.speed * s.dir;
+                if (s.alpha >= 1 || s.alpha <= 0.15) s.dir *= -1;
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 248, 220, ${s.alpha})`;
+                bgCtx.fill();
+            });
+
+            // Draw gentle falling snow
+            snowflakes.forEach(f => {
+                f.y += f.speedY;
+                f.x += f.drift + Math.sin(f.y * 0.01) * 0.25;
+
+                if (f.y > bgCanvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * bgCanvas.width;
+                }
+                if (f.x > bgCanvas.width + 5) f.x = -5;
+                if (f.x < -5) f.x = bgCanvas.width + 5;
+
+                bgCtx.beginPath();
+                bgCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                bgCtx.fill();
+            });
+
+            requestAnimationFrame(animateBg);
+        }
+
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        /**********************************************************
+         * 5. CONFETTI & SPARKLES BURST CANVAS
+         **********************************************************/
+        const confCanvas = document.getElementById('confetti-canvas');
+        const confCtx = confCanvas.getContext('2d');
+        let particles = [];
+        const festiveColors = ['#D4AF37', '#F9E596', '#FF4D4D', '#B22222', '#FFFFFF', '#4DFF88'];
+
+        function resizeConfCanvas() {
+            confCanvas.width = window.innerWidth;
+            confCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfCanvas);
+        resizeConfCanvas();
+
+        function triggerSparkleBurst(originX = window.innerWidth / 2, originY = window.innerHeight / 2, count = 95) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 8 + 3.5;
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * velocity,
+                    vy: Math.sin(angle) * velocity - 3.5,
+                    size: Math.random() * 6 + 3,
+                    color: festiveColors[Math.floor(Math.random() * festiveColors.length)],
+                    gravity: 0.16,
+                    drag: 0.98,
+                    alpha: 1,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function animateConfetti() {
+            confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.vx *= p.drag;
+                p.vy *= p.drag;
+                p.vy += p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.rotSpeed;
+                p.alpha -= 0.012;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                confCtx.save();
+                confCtx.translate(p.x, p.y);
+                confCtx.rotate((p.rotation * Math.PI) / 180);
+                confCtx.globalAlpha = p.alpha;
+                confCtx.fillStyle = p.color;
+                confCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                confCtx.restore();
+            }
+            requestAnimationFrame(animateConfetti);
+        }
+
+        /**********************************************************
+         * 6. CARD OPEN / CLOSE & LANGUAGE RENDERING
+         **********************************************************/
+        function showToast(msg) {
+            toastText.textContent = msg;
+            toast.classList.remove('translate-y-12', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-12', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        function renderCardText() {
+            const t = content[currentLang];
+            const displayFriend = friendName.trim() || t.defaultFriend;
+            const displaySender = yourName.trim() || t.defaultSender;
+
+            // Font class adjustments for Bengali vs English
+            if (currentLang === 'bn') {
+                cardHeadline.className = "font-bengali font-bold text-3xl sm:text-4xl text-goldLight leading-tight drop-shadow";
+                langBnBtn.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition bg-gold text-midnight shadow font-bengali";
+                langEnBtn.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition text-goldLight hover:text-white";
+            } else {
+                cardHeadline.className = "font-script text-4xl sm:text-5xl text-goldLight leading-tight drop-shadow";
+                langEnBtn.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition bg-gold text-midnight shadow";
+                langBnBtn.className = "px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium transition text-goldLight hover:text-white font-bengali";
+            }
+
+            cardHeadline.textContent = t.headline;
+            cardRecipient.innerHTML = `${t.recipientPrefix} <span class="text-goldLight font-semibold border-b border-gold/40 pb-0.5">${escapeHtml(displayFriend)}</span>,`;
+            cardMessageBox.textContent = t.message;
+            cardSender.innerHTML = `${t.senderPrefix}<br><span class="${currentLang === 'bn' ? 'font-bengali font-semibold text-xl' : 'font-script text-3xl'} text-goldLight tracking-wide">${escapeHtml(displaySender)}</span>`;
+
+            customizeTitle.textContent = t.customizeTitle;
+            labelFriend.textContent = t.labelFriend;
+            labelYour.textContent = t.labelYour;
+            updateCardBtn.textContent = t.updateBtn;
+            copyMsgBtn.textContent = t.copyBtn;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function openCard() {
+            const rect = giftEnvelope.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            triggerSparkleBurst(cx, cy, 110);
+            setTimeout(() => triggerSparkleBurst(window.innerWidth * 0.25, window.innerHeight * 0.4, 55), 220);
+            setTimeout(() => triggerSparkleBurst(window.innerWidth * 0.75, window.innerHeight * 0.4, 55), 340);
+
+            closedSection.style.display = 'none';
+            openedSection.classList.remove('card-hidden');
+            openedSection.classList.add('card-visible');
+        }
+
+        giftEnvelope.addEventListener('click', openCard);
+        giftEnvelope.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openCard();
+            }
+        });
+
+        closeCardBtn.addEventListener('click', () => {
+            openedSection.classList.remove('card-visible');
+            openedSection.classList.add('card-hidden');
+            closedSection.style.display = 'flex';
+        });
+
+        langEnBtn.addEventListener('click', () => {
+            currentLang = 'en';
+            renderCardText();
+        });
+
+        langBnBtn.addEventListener('click', () => {
+            currentLang = 'bn';
+            renderCardText();
+        });
+
+        replaySparklesBtn.addEventListener('click', () => {
+            triggerSparkleBurst(window.innerWidth / 2, window.innerHeight * 0.35, 95);
+        });
+
+        updateCardBtn.addEventListener('click', () => {
+            friendName = friendInput.value;
+            yourName = yourInput.value;
+            renderCardText();
+            triggerSparkleBurst(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+            showToast(content[currentLang].updatedToast);
+        });
+
+        copyMsgBtn.addEventListener('click', () => {
+            friendName = friendInput.value;
+            yourName = yourInput.value;
+            renderCardText();
+
+            const t = content[currentLang];
+            const displayFriend = friendName.trim() || t.defaultFriend;
+            const displaySender = yourName.trim() || t.defaultSender;
+
+            const shareText = `🎄 ${t.headline}\n\n${t.recipientPrefix} ${displayFriend},\n${t.message}\n\n${t.senderPrefix}\n${displaySender} ❤️`;
+
+            // Copy using fallback execCommand for reliable iframe compatibility
+            const textarea = document.createElement('textarea');
+            textarea.value = shareText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(t.copiedToast);
+            } catch (err) {
+                showToast('Could not copy automatically.');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // Start animation loops after window load
+        window.onload = function () {
+            renderCardText();
+            animateBg();
+            animateConfetti();
+        };
+    </script>
+</body>
+</html>
